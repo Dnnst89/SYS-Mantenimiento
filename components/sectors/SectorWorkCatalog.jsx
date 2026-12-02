@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
+
+import SelectDropdown from "@/components/ui/SelectDropdown";
 
 import ProjectCard from "./ProjectCard";
 
@@ -14,6 +16,7 @@ export default function SectorWorkCatalog({
   locale = "es",
 }) {
   const copy = translations?.catalog ?? {};
+  const sortLabelId = useId();
 
   const labels = {
     all: copy.all || "Todos",
@@ -23,6 +26,11 @@ export default function SectorWorkCatalog({
     construccion: copy.construction || "Construcción",
     otros: copy.others || "Otros",
   };
+
+  const sortOptions = [
+    { value: "newest", label: copy.mostRecent || "Más recientes" },
+    { value: "oldest", label: copy.oldest || "Más antiguos" },
+  ];
 
   const [activeCategory, setActiveCategory] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
@@ -78,11 +86,12 @@ export default function SectorWorkCatalog({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setActiveCategory(id)}
-                    className={`rounded-full px-5 py-2 text-sm font-semibold transition-all ${
-                      isActive
-                        ? "bg-sys-yellow text-black shadow-sm"
-                        : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+                    className={`rounded-full border px-5 py-2 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-yellow active:scale-[0.97] motion-reduce:transition-none ${
+                    isActive
+                    ? "border-sys-yellow bg-sys-yellow text-black shadow-sm hover:border-sys-yellow-bright hover:bg-sys-yellow-bright"
+                    : "border-zinc-200 bg-white text-zinc-700 hover:border-sys-yellow hover:bg-sys-yellow/15 hover:text-black"
                     }`}
+                  
                   >
                     {labels[id] ?? id}
                   </button>
@@ -94,18 +103,15 @@ export default function SectorWorkCatalog({
           )}
 
           <div className="flex items-center gap-2 self-end md:self-auto">
-            <label htmlFor="sector-sort" className="text-sm font-medium text-zinc-500">
+            <span id={sortLabelId} className="text-sm font-medium text-zinc-500">
               {copy.orderBy || "Ordenar por:"}
-            </label>
-            <select
-              id="sector-sort"
+            </span>
+            <SelectDropdown
+              labelId={sortLabelId}
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-              className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 outline-none transition-all"
-            >
-              <option value="newest">{copy.mostRecent || "Más recientes"}</option>
-              <option value="oldest">{copy.oldest || "Más antiguos"}</option>
-            </select>
+              options={sortOptions}
+              onChange={setSortBy}
+            />
           </div>
         </div>
 
